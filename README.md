@@ -5,7 +5,7 @@ Mac desktop behavior shared by Provenance, iCube, iFly and the Drobo Mac apps.
 ## Add it
 
 ```swift
-.package(url: "https://github.com/Provenance-Emu/MacDesktopKit.git", from: "0.1.0")
+.package(url: "https://github.com/Provenance-Emu/MacDesktopKit.git", branch: "main")
 ```
 
 Then depend on `MacDesktopRules` (any app) or `MacDesktopKit` (UIKit apps on the Mac).
