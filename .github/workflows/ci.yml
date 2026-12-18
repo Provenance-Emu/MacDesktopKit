@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Uses the org's self-hosted Mac when MACOS_RUNNER_LABELS is set. Hosted macOS runners
+    # are used only while the repository is public, where they cost nothing.
+    if: vars.MACOS_RUNNER_LABELS != '' || !github.event.repository.private
+    runs-on: ${{ vars.MACOS_RUNNER_LABELS != '' && fromJSON(vars.MACOS_RUNNER_LABELS) || 'macos-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rules tests (macOS)
+        run: swift test
+      - name: UIKit layer (Mac Catalyst)
+        run: |
+          xcodebuild build -scheme MacDesktopKit-Package \
+            -destination 'generic/platform=macOS,variant=Mac Catalyst' \
+            CODE_SIGNING_ALLOWED=NO -quiet
