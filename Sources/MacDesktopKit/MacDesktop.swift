@@ -14,6 +14,13 @@ import UIKit
 @MainActor
 public final class MacDesktop {
 
+    /// Replace the installed symbol with app artwork at menu bar height (18 pt), or scaled down to
+    /// 36 pt wide when it is wider than that.
+    public static func updateStatusIcon(_ image: UIImage, templateImage: Bool = true) {
+        guard let data = image.pngData() else { return }
+        MDKAppKitBridge.updateStatusIcon(data, templateImage: templateImage)
+    }
+
     /// One app row in the menu-bar item's menu.
     public struct MenuRow {
         public var title: String

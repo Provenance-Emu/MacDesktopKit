@@ -10,6 +10,9 @@
 @protocol MDKNSImage <NSObject>
 + (nullable id<MDKNSImage>)imageWithSystemSymbolName:(NSString *)name
                             accessibilityDescription:(nullable NSString *)description;
+- (nullable instancetype)initWithData:(NSData *)data;
+- (CGSize)size;
+- (void)setSize:(CGSize)size;
 - (void)setTemplate:(BOOL)isTemplate;
 @end
 
@@ -84,6 +87,8 @@
 @end
 
 static const CGFloat MDKVariableStatusItemLength = -1.0;  // NSVariableStatusItemLength
+static const CGFloat MDKStatusIconHeight = 18.0;
+static const CGFloat MDKStatusIconMaxWidth = 36.0;  // twice the height
 static const NSInteger MDKControlStateOn = 1;              // NSControlStateValueOn
 static const NSInteger MDKControlStateOff = 0;             // NSControlStateValueOff
 static const NSInteger MDKActivationPolicyRegular = 0;     // NSApplicationActivationPolicyRegular
@@ -182,6 +187,22 @@ static const NSInteger MDKAlertFirstButtonReturn = 1000;   // NSAlertFirstButton
     [[statusBar systemStatusBar] removeStatusItem:bridge.statusItem];
     bridge.statusItem = nil;
     bridge.menu = nil;
+}
+
++ (void)updateStatusIcon:(NSData *)data templateImage:(BOOL)templateImage {
+    id<MDKNSStatusBarButton> button = [[self shared].statusItem button];
+    if (!button) return;
+    Class imageClass = NSClassFromString(@"NSImage");
+    id<MDKNSImage> image = [(id<MDKNSImage>)[imageClass alloc] initWithData:data];
+    CGSize size = [image size];
+    if (!image || size.height <= 0 || size.width <= 0) return;
+    // 18 points tall when the width fits; wider artwork is scaled down to the maximum width so a
+    // variable-length item cannot take over the menu bar.
+    CGFloat scale = MIN(MDKStatusIconHeight / size.height, MDKStatusIconMaxWidth / size.width);
+    [image setSize:CGSizeMake(size.width * scale, size.height * scale)];
+    [image setTemplate:templateImage];
+    [button setTitle:@""];
+    [button setImage:image];
 }
 
 + (void)setStatusMenuEntries:(NSArray<MDKMenuEntry *> *)entries {
