@@ -10,6 +10,9 @@
 @protocol MDKNSImage <NSObject>
 + (nullable id<MDKNSImage>)imageWithSystemSymbolName:(NSString *)name
                             accessibilityDescription:(nullable NSString *)description;
+- (nullable instancetype)initWithData:(NSData *)data;
+- (CGSize)size;
+- (void)setSize:(CGSize)size;
 - (void)setTemplate:(BOOL)isTemplate;
 @end
 
@@ -182,6 +185,19 @@ static const NSInteger MDKAlertFirstButtonReturn = 1000;   // NSAlertFirstButton
     [[statusBar systemStatusBar] removeStatusItem:bridge.statusItem];
     bridge.statusItem = nil;
     bridge.menu = nil;
+}
+
++ (void)updateStatusIcon:(NSData *)data templateImage:(BOOL)templateImage {
+    id<MDKNSStatusBarButton> button = [[self shared].statusItem button];
+    if (!button) return;
+    Class imageClass = NSClassFromString(@"NSImage");
+    id<MDKNSImage> image = [(id<MDKNSImage>)[imageClass alloc] initWithData:data];
+    CGSize size = [image size];
+    if (!image || size.height <= 0 || size.width <= 0) return;
+    [image setSize:CGSizeMake(18 * size.width / size.height, 18)];
+    [image setTemplate:templateImage];
+    [button setTitle:@""];
+    [button setImage:image];
 }
 
 + (void)setStatusMenuEntries:(NSArray<MDKMenuEntry *> *)entries {

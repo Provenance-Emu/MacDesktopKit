@@ -36,6 +36,10 @@ NS_SWIFT_UI_ACTOR
 
 /// Puts an item in the menu bar with an SF Symbol. Returns NO if it could not.
 + (BOOL)installStatusItemWithSymbolName:(NSString *)symbolName toolTip:(NSString *)toolTip;
+
+/// Replace the installed image, keeping the current one if decoding fails.
++ (void)updateStatusIcon:(NSData *)data templateImage:(BOOL)templateImage
+    NS_SWIFT_NAME(updateStatusIcon(_:templateImage:));
 + (void)removeStatusItem;
 @property (class, nonatomic, readonly) BOOL hasStatusItem;
 + (void)setStatusMenuEntries:(NSArray<MDKMenuEntry *> *)entries;
